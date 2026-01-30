@@ -12,6 +12,7 @@ export interface ObsidianGitSettings {
     autoPushInterval: number;
     autoPullInterval: number;
     autoPullOnBoot: boolean;
+    pullWithStash: boolean;
     autoCommitOnlyStaged: boolean;
     syncMethod: SyncMethod;
     mergeStrategy: MergeStrategy;

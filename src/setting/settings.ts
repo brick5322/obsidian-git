@@ -432,6 +432,20 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 );
 
             new Setting(containerEl)
+                .setName("Pull with stash")
+                .setDesc(
+                    "Stash local changes before pulling and pop them afterwards."
+                )
+                .addToggle((toggle) =>
+                    toggle
+                        .setValue(plugin.settings.pullWithStash)
+                        .onChange(async (value) => {
+                            plugin.settings.pullWithStash = value;
+                            await plugin.saveSettings();
+                        })
+                );
+
+            new Setting(containerEl)
                 .setName("Commit-and-sync")
                 .setDesc(
                     "Commit-and-sync with default settings means staging everything -> committing -> pulling -> pushing. Ideally this is a single action that you do regularly to keep your local and remote repository in sync."

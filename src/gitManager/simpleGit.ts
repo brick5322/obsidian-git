@@ -604,7 +604,16 @@ export class SimpleGit extends GitManager {
 
     async pull(): Promise<FileStatusResult[] | undefined> {
         this.plugin.setPluginState({ gitAction: CurrentGitAction.pull });
+        let stashed = false;
         try {
+            if (this.plugin.settings.pullWithStash) {
+                const status = await this.git.status();
+                if (status.files.length > 0) {
+                    await this.git.stash();
+                    stashed = true;
+                }
+            }
+
             if (this.plugin.settings.updateSubmodules)
                 await this.git.subModule([
                     "update",
@@ -620,6 +629,7 @@ export class SimpleGit extends GitManager {
                 this.plugin.log(
                     "No tracking branch found. Ignoring pull of main repo and updating submodules only."
                 );
+                if (stashed) await this.git.stash(["pop"]);
                 return;
             }
 
@@ -654,6 +664,10 @@ export class SimpleGit extends GitManager {
                             // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
                             `Pull failed (${this.plugin.settings.syncMethod}): ${"message" in err ? err.message : err}`
                         );
+                        if (stashed)
+                            this.plugin.displayError(
+                                "Changes were stashed. You may need to pop them manually."
+                            );
                         return;
                     }
                 } else if (this.plugin.settings.syncMethod === "reset") {
@@ -669,6 +683,10 @@ export class SimpleGit extends GitManager {
                             // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
                             `Sync failed (${this.plugin.settings.syncMethod}): ${"message" in err ? err.message : err}`
                         );
+                        if (stashed)
+                            this.plugin.displayError(
+                                "Changes were stashed. You may need to pop them manually."
+                            );
                     }
                 }
                 this.app.workspace.trigger("obsidian-git:head-change");
@@ -682,6 +700,14 @@ export class SimpleGit extends GitManager {
                     "--name-only",
                 ]);
 
+                if (stashed) {
+                    try {
+                        await this.git.stash(["pop"]);
+                    } catch (e) {
+                        this.plugin.displayError(`Stash pop failed: ${e}`);
+                    }
+                }
+
                 return filesChanged
                     .split(/\r\n|\r|\n/)
                     .filter((value) => value.length > 0)
@@ -693,9 +719,14 @@ export class SimpleGit extends GitManager {
                         };
                     });
             } else {
+                if (stashed) await this.git.stash(["pop"]);
                 return [];
             }
         } catch (e) {
+            if (stashed)
+                this.plugin.displayError(
+                    "Pull failed with exception. Changes were stashed."
+                );
             this.convertErrors(e);
         }
     }

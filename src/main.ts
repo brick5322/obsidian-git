@@ -288,6 +288,18 @@ export default class ObsidianGit extends Plugin {
         this.registerView(SPLIT_DIFF_VIEW_CONFIG.type, (leaf) => {
             return new SplitDiffView(leaf, this);
         });
+
+        this.addRibbonIcon(
+            "download",
+            "Pull",
+            async () => {
+            void this.promiseQueue.addTask(() =>
+                this.pullChangesFromRemote().finally(() =>
+                    this.app.workspace.trigger("obsidian-git:refresh")
+                )
+            );
+        });
+
         this.addRibbonIcon(
             "git-pull-request",
             "Open Git source control",

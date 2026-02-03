@@ -440,6 +440,38 @@ export default class ObsidianGit extends Plugin {
                         ).catch((e) => this.displayError(e));
                     });
             });
+
+            menu.addItem((item) => {
+                item.setTitle(`Git: Stash`)
+                    .setIcon("archive")
+                    .setSection("action")
+                    .onClick((_) => {
+                        this.promiseQueue.addTask(async () => {
+                            await this.gitManager.stash(
+                                `Stash ${filePath}`,
+                                this.gitManager.getRelativeRepoPath(
+                                    filePath
+                                )
+                            );
+                            this.app.workspace.trigger(
+                                "obsidian-git:refresh"
+                            );
+                        });
+                    });
+            });
+            menu.addItem((item) => {
+                item.setTitle(`Git: Stash Pop`)
+                    .setIcon("archive-restore")
+                    .setSection("action")
+                    .onClick((_) => {
+                        this.promiseQueue.addTask(async () => {
+                            await this.gitManager.stashPop();
+                            this.app.workspace.trigger(
+                                "obsidian-git:refresh"
+                            );
+                        });
+                    });
+            });
         }
 
         if (source == "git-source-control") {

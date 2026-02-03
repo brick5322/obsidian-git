@@ -415,6 +415,24 @@ export class IsomorphicGit extends GitManager {
         }
     }
 
+    async stash(message: string, path?: string): Promise<void> {
+        if (path) {
+            new Notice("Stashing specific files is not supported on mobile.");
+        }
+        await git.stash({
+            ...this.getRepo(),
+            op: "push",
+            message: message,
+        });
+    }
+
+    async stashPop(): Promise<void> {
+        await git.stash({
+            ...this.getRepo(),
+            op: "pop",
+        });
+    }
+
     async getUntrackedPaths(opts: {
         path?: string;
         status?: Status;

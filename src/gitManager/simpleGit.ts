@@ -602,6 +602,18 @@ export class SimpleGit extends GitManager {
         return this.discard(dir ?? ".");
     }
 
+    async stash(message: string, path?: string): Promise<void> {
+        const args = ["push", "-m", message];
+        if (path) {
+            args.push("--", path);
+        }
+        await this.git.stash(args);
+    }
+
+    async stashPop(): Promise<void> {
+        await this.git.stash(["pop"]);
+    }
+
     async pull(): Promise<FileStatusResult[] | undefined> {
         this.plugin.setPluginState({ gitAction: CurrentGitAction.pull });
         let stashed = false;

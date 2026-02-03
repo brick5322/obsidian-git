@@ -44,6 +44,10 @@ export abstract class GitManager {
 
     abstract discardAll(_: { dir?: string; status?: Status }): Promise<void>;
 
+    abstract stash(message: string, path?: string): Promise<void>;
+
+    abstract stashPop(): Promise<void>;
+
     /**
      * Use this method instead of {@link GitManager.status} to delete untracked files, becase on native git
      * directories which only contain untracked files will only be listed by their directory name e.g. `thedir/` and not every file individually.
